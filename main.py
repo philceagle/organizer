@@ -1,26 +1,57 @@
-#Path is useful for manipulating files and directories and is recommended
 from pathlib import Path
-#shutil is important for moving files from one directory to another
-import shutil
-#import os 
-directory = Path(r"C:\Users\philc\onedrive\desktop\messy")#it locatess the location of the directory to be organized
-dest_dir = directory / "images"
-dest_dir.mkdir(exist_ok=True)
 
-for item in directory.iterdir():# this iterates through the directory contents then prints them
-    print(item.name)
+from organizer import (
+    plan_organization,
+    execute_organization
+)
 
-files = [item.name for item in directory.iterdir() if item.is_file()]# this filters through the directory to only show files
-
-txt_files = list(directory.glob("*.txt"))# this filters through the directory to only show files with the entered extension 
-for txt_file in txt_files:
-    shutil.move(txt_file, dest_dir / txt_file.name)# this iterates all files with given extension then moves them to the destination directory
+from reporter import (
+    display_preview,
+    display_results
+)
 
 
-#contents = os.listdir(r"C:\Users\philc\onedrive\desktop\messy")
-#print(contents)
+def main():
+
+    print("=" * 45)
+    print("          PYTHON FILE ORGANIZER")
+    print("=" * 45)
+
+    directory = input("\nEnter the directory to organize: ").strip()
+
+    if not directory:
+        print("No directory provided.")
+        return
+
+    root_directory = Path(directory).expanduser()
+
+    if not root_directory.exists():
+        print("Error: Directory does not exist.")
+        return
+
+    if not root_directory.is_dir():
+        print("Error: The provided path is not a directory.")
+        return
+
+    planned_moves = plan_organization(root_directory)
+
+    display_preview(planned_moves)
+
+    if not planned_moves:
+        return
+
+    print("\nDo you want to proceed with these changes?")
+
+    confirmation = input("Enter YES to continue: ").strip()
+
+    if confirmation != "YES":
+        print("Organization cancelled.")
+        return
+
+    results = execute_organization(planned_moves)
+
+    display_results(results)
 
 
-#from os import listdir
-#from os.path import isfile, join
-#onlyfiles = [f for f in listdir(r"C:\Users\philc\onedrive\desktop\messy") if isfile(join(r"C:\Users\philc\onedrive\desktop\messy", f))]
+if __name__ == "__main__":
+    main()
